@@ -2,6 +2,7 @@
 <html lang="zh-CN">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>短故事 · 方糖的临摹室</title>
+<script>try{if(localStorage.getItem('ft.story01.theme')==='light')document.documentElement.dataset.theme='light'}catch{}</script>
 <style>:root{color-scheme:dark;--bg:#101719;--white:#f2f5f1;--pale:#c4cecd;--sub:#9eafaf;--mint:#a1ebcd;--line:#2d393b;--quiet:#1c2729;--mono:ui-monospace,SFMono-Regular,Menlo,monospace}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--white);font:16px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft Yahei",sans-serif}h1,h2,p,ol{margin:0}a{color:inherit;text-decoration:none}a:hover{color:var(--mint)}button,input,textarea{font:inherit;color:inherit}button,a{touch-action:manipulation}button,summary{cursor:pointer}
 button,.ghost{display:inline-flex;align-items:center;justify-content:center;gap:9px;border:1px solid #384748;background:var(--quiet);border-radius:9px;padding:0 17px;font-size:14px;min-height:42px;font-weight:500}button:hover,.ghost:hover{background:#263436;border-color:#54696b}a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
@@ -51,12 +52,35 @@ aside.box{padding:0;overflow:hidden}small,summary{font-size:14px}summary,.link{c
 #night{max-width:820px}
 .on{color:var(--mint);border-color:var(--mint)}
 #books a{display:flex;justify-content:space-between;padding:19px 2px;border-bottom:1px solid var(--line);font-size:18px;gap:10px}#books a span{color:var(--mint)}h1{font-size:30px}#error{color:#ffbf91}button:disabled{opacity:.4;cursor:default}
-@media(max-width:800px){.layout{grid-template-columns:1fr}.top{gap:6px;flex-wrap:wrap;height:auto;padding-top:12px}nav{height:48px}.box{padding:16px}#card{min-height:365px}#lines{height:260px}.row{gap:8px}button{padding:0 10px}section{margin:18px auto}h1{font-size:24px}.top small{grid-column:2;grid-row:1}.brand{font-size:16px}}
+@media(max-width:800px){.layout{grid-template-columns:1fr}.top{gap:6px;flex-wrap:wrap;height:auto;padding-top:12px}nav{height:48px}.box{padding:16px}#card{min-height:365px}#lines{height:260px}.row{gap:8px}button{padding:0 10px}section{margin:18px auto}h1{font-size:24px}.top .tools{grid-column:2;grid-row:1;gap:8px}.brand{font-size:16px}}
+.tools{display:flex;align-items:center;gap:12px}
+.themeBtn{min-height:32px;padding:0 11px;font-size:13px;border-radius:999px;background:transparent;color:var(--pale);border:1px solid var(--line);gap:5px;white-space:nowrap}
+.themeBtn:hover{color:var(--mint);border-color:var(--mint);background:transparent}
+nav button:hover{background:transparent;color:var(--mint)}
+:root[data-theme=light]{color-scheme:light;--bg:#f6f4ef;--white:#182324;--pale:#3d4d4d;--sub:#647575;--mint:#187a5e;--line:#e2dfd7;--quiet:#eeece5}
+:root[data-theme=light] button,:root[data-theme=light] .ghost{border-color:#d3cfc5}
+:root[data-theme=light] button:hover,:root[data-theme=light] .ghost:hover{background:#e5e2d9;border-color:#b8b3a6}
+:root[data-theme=light] .ghost{background:transparent}
+:root[data-theme=light] nav button,:root[data-theme=light] nav button:hover{background:transparent;border-color:transparent}
+:root[data-theme=light] .themeBtn{border-color:#d3cfc5;background:#ffffff;color:var(--pale)}
+:root[data-theme=light] .themeBtn:hover{background:#edf6f2;border-color:var(--mint);color:var(--mint)}
+:root[data-theme=light] .primary{background:var(--mint);color:#ffffff;border-color:transparent}
+:root[data-theme=light] .primary:hover{background:#13634c;border-color:transparent}
+:root[data-theme=light] .episode{border-right-color:#cfd5d3}
+:root[data-theme=light] .box{background:#ffffff;box-shadow:0 1px 2px #1823240a}
+:root[data-theme=light] #card{background:radial-gradient(ellipse at 0 0,#e6f4ee,transparent 72%),#ffffff}
+:root[data-theme=light] #lines{scrollbar-color:#c5cdc9 transparent}
+:root[data-theme=light] #lines button{background:transparent;border:0;border-top:1px solid var(--line)}
+:root[data-theme=light] #lines button.on,:root[data-theme=light] #lines button:hover{background:#e7f4ef;color:#12211e}
+:root[data-theme=light] #track b{background:#dde3e0}
+:root[data-theme=light] #track .done{background:var(--mint)}
+:root[data-theme=light] #track .here{background:#d4891a}
+:root[data-theme=light] #error{color:#b84a14}
 </style>
 <header><div class="wrap top">
 <span class="brand">方糖的临摹室</span>
 <nav><button>逐句临摹</button><button>睡前阅读</button></nav>
-<small id="date"></small></div></header>
+<div class="tools"><button id="themeBtn" type="button" class="themeBtn" aria-label="切换白天或夜间模式">☀ 白天</button><small id="date"></small></div></div></header>
 <main class="wrap">
 <p id="error" role="alert"></p>
 <section id="read">
@@ -80,22 +104,61 @@ aside.box{padding:0;overflow:hidden}small,summary{font-size:14px}summary,.link{c
 <footer>模仿　 /　 融合　 /　 超越 <small>仅保存在当前浏览器 · 私人练习</small></footer>
 </main>
 <script>
+const $=id=>document.getElementById(id);
+function idb(mode,fn){
+ return new Promise((res,rej)=>{
+  if(!('indexedDB' in window))return res(null);
+  const req=indexedDB.open('ft.story01.db',1);
+  req.onupgradeneeded=()=>req.result.createObjectStore('kv');
+  req.onerror=()=>rej(req.error);
+  req.onsuccess=()=>{
+   const db=req.result,tx=db.transaction('kv',mode);
+   const r=fn(tx.objectStore('kv'));
+   tx.oncomplete=()=>{const v=r?.result??null;db.close();res(v)};
+   tx.onerror=()=>{db.close();rej(tx.error)};
+  };
+ }).catch(()=>null);
+}
 let source='';
 try{source=localStorage.getItem('ft.story01.source')||''}catch{}
 document.getElementById('importFile').onchange=async e=>{
  try{
  const text=(await e.target.files[0].text()).trim().replace(/\r/g,'');
  if(text.split('\n\n').length!==13||text.split(/(?<=[。？！])(?!）)/).filter(x=>x.trim()).length!==18)throw Error();
- localStorage.setItem('ft.story01.source',text);location.reload()
+ let saved=false;
+ try{localStorage.setItem('ft.story01.source',text);saved=true}catch{}
+ const idbSaved=Boolean(await idb('readwrite',s=>s.put(text,'source')));
+ try{navigator.storage?.persist?.()}catch{}
+ if(!saved&&!idbSaved)throw Error();
+ location.reload()
  }catch{$('error').textContent='请使用配套的私人母稿 TXT，并允许浏览器保存网站数据。'}
 };
-const $=id=>document.getElementById(id);
-const parts=source.split('\n\n').flatMap((p,k)=>p.split(/(?<=[。？！])(?!）)/).filter(Boolean).map(text=>({text,k})));
-$('full').textContent=source;
+let parts=[],n=0;
+function loadSource(text){
+ source=text||'';
+ parts=source?source.split('\n\n').flatMap((p,k)=>p.split(/(?<=[。？！])(?!）)/).filter(Boolean).map(text=>({text,k}))):[];
+ n=parts.length;
+ $('full').textContent=source;
+}
+loadSource(source);
 const books=[['独自长高','2112868113557729714'],['电话那头的猫叫','2136105409698226244'],['投资人的两分钟闹钟','2138680407235424375'],['大牛逼理论','2137005476235919451'],['大钱都是大风刮来的','2138902345773895713'],['X 推荐算法深度拆解','2138247957728354344'],['2027 年的 20 个目标','2138898681789313357'],['下午两点后的咖啡','2138732042636739052']];
 $('books').innerHTML=books.map(([title,id])=>'<a target="_blank" rel="noopener" href="https://x.com/zengying1107/status/'+id+'">'+title+'<span>↗</span></a>').join('');
-const day=()=>new Date().toLocaleDateString('sv-SE'), prefix='ft.story01.',today=day(),n=parts.length;
+const day=()=>new Date().toLocaleDateString('sv-SE'), prefix='ft.story01.',today=day();
 $('date').textContent=today;
+const themeKey=prefix+'theme';
+function applyTheme(t){
+ const light=t==='light';
+ if(light)document.documentElement.dataset.theme='light';
+ else delete document.documentElement.dataset.theme;
+ const btn=$('themeBtn');
+ if(btn){btn.textContent=light?'☾ 夜间':'☀ 白天';btn.setAttribute('aria-pressed',String(light))}
+}
+applyTheme(document.documentElement.dataset.theme==='light'?'light':'dark');
+$('themeBtn').onclick=()=>{
+ const next=document.documentElement.dataset.theme==='light'?'dark':'light';
+ applyTheme(next);
+ try{localStorage.setItem(themeKey,next)}catch{}
+};
 let stage=0,page=0;
 function warn(){$('error').textContent='本地存储不可用，本次练习进度无法保存。'}
 function get(key){try{return localStorage.getItem(prefix+key)}catch{warn()}}
@@ -147,4 +210,17 @@ document.addEventListener('keydown',e=>{
 function rollover(){if(day()!==today&&!$('error').textContent)location.reload()}
 window.addEventListener('focus',rollover);setInterval(rollover,60000);
 show(0);
+if(source){
+ idb('readwrite',s=>s.put(source,'source'));
+ try{navigator.storage?.persist?.()}catch{}
+}else{
+ idb('readonly',s=>s.get('source')).then(saved=>{
+  if(typeof saved==='string'&&saved&&!source){
+   try{localStorage.setItem('ft.story01.source',saved)}catch{}
+   loadSource(saved);
+   if(i>=n)i=0;
+   show(page);
+  }
+ });
+}
 </script></html>
